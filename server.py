@@ -1,5 +1,6 @@
 import base64
 import os
+from pathlib import Path
 from typing import List, Optional
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -8,12 +9,15 @@ from fastapi.staticfiles import StaticFiles
 from dotenv import load_dotenv
 from openai import OpenAI
 
-load_dotenv()  # Loads OPENAI_API_KEY from local .env when present.\n\napp = FastAPI(title="Citalaya AI V2", version="2.0.0")
-app.mount("/static", StaticFiles(directory="static"), name="static")
+BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env")  # Secret stays server-side.
+
+app = FastAPI(title="Citalaya AI V2", version="2.0.1")
+app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 
 @app.get("/")
 def home():
-    return FileResponse("static/index.html")
+    return FileResponse(BASE_DIR / "static" / "index.html")
 
 @app.get("/api/health")
 def health():
@@ -76,7 +80,7 @@ async def render(
         }
     except Exception as exc:
         # Avoid returning secrets or request headers to the browser.
-        raise HTTPException(status_code=502, detail=f"OpenAI image request gagal: {str(exc)[:500]}")
+        raise HTTPException(status_code=502, detail="Permintaan OpenAI Image API gagal. Periksa konfigurasi model, billing, dan log server.")
 
 if __name__ == "__main__":
     import uvicorn

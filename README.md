@@ -46,7 +46,7 @@ Run `python setup_key.py`. The script prompts for the API key using a hidden inp
 
 ## Deploy online with Render
 This project includes `render.yaml` for Render Blueprint deployment.
-1. Push the project folder contents to a **private GitHub repository**. Do not include `.env` or any secret key.
+1. Push the project folder contents to a GitHub repository. Prefer **private** visibility for source code. Do not include `.env` or any secret key.
 2. In Render, choose **New > Blueprint**, connect the GitHub repository, and apply the blueprint.
 3. When prompted for `OPENAI_API_KEY`, paste the secret key into Render's environment-variable prompt. It is stored server-side; never commit it.
 4. Render builds with `pip install -r requirements.txt` and starts `uvicorn server:app --host 0.0.0.0 --port $PORT`.
@@ -54,3 +54,17 @@ This project includes `render.yaml` for Render Blueprint deployment.
 6. Verify `https://<service-name>.onrender.com/api/health` returns `ok: true` and `api_key_configured: true`.
 
 The blueprint uses Render's free plan for initial deployment. Free web services spin down after 15 minutes idle and can take about a minute to wake. Upgrade to an always-on paid instance only after approving the hosting cost. Image generation usage is billed separately by OpenAI.
+
+
+## Build validation notes (V2.1)
+- FastAPI app initialization and static asset paths are corrected.
+- `.env` is excluded by `.gitignore`; configure `OPENAI_API_KEY` as a Render secret.
+- GPT Image 2.6 Sunburst/Flare are used for image edits. Access may depend on API project eligibility and billing.
+- Run `python -m py_compile server.py setup_key.py` to check Python syntax before deployment.
+
+
+## Build validation notes (V2.1)
+- FastAPI app initialization and static asset paths are corrected.
+- `.env` is excluded by `.gitignore`; configure `OPENAI_API_KEY` as a Render secret.
+- GPT Image 2.6 Sunburst/Flare are used for image edits; API project eligibility and billing may apply.
+- Run `python -m py_compile server.py setup_key.py` before deployment.
